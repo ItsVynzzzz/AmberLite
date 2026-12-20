@@ -183,11 +183,11 @@ data class LauncherSettings(
     // Tahun musim Natal yang sambutannya (Merry Christmas + animasi tema baru) sudah ditampilkan; 0 = belum pernah.
     val christmasUnlockYear: Int = 0,
     // Gerak halus antarmuka (masuk layar, dialog muncul, tombol mengecil saat ditekan). Lihat ui/components/AmberMotion.kt.
-    val uiAnimations: Boolean = true,
+    val uiAnimations: Boolean = false,
 
     // Pratinjau skin akun aktif di Home (figur diam di kanan atas tombol PLAY, geser untuk memutar).
     // Digambar di kanvas tanpa animasi, tapi bisa dimatikan untuk HP yang sangat lemah.
-    val homeSkinPreview: Boolean = true,
+    val homeSkinPreview: Boolean = false,
 
     // Penyesuaian ukuran, dua pengaturan terpisah. 100 = ukuran bawaan (tidak mengubah apa pun).
     // uiScalePercent: seluruh UI launcher (70 - 130). homeSkinScalePercent: hanya figur skin di Home (50 - 130).

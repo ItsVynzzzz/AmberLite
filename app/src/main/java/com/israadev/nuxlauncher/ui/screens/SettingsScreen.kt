@@ -393,7 +393,6 @@ fun SettingsScreen(
     // Mesin Rust punya pengaturan sendiri yang berbeda dari jalur Java, jadi tidak digabung ke Game.
     val categories = listOf(
         Triple(0, "Game", Icons.Outlined.ViewInAr),
-        Triple(4, "Rust", Icons.Outlined.Memory),
         Triple(1, "Kontrol", Icons.Outlined.SportsEsports),
         Triple(2, "Tampilan", Icons.Outlined.Image),
         Triple(3, "Tentang", Icons.Outlined.Info)

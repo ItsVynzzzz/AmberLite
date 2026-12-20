@@ -115,9 +115,6 @@ private const val CI_MODPACK = "modpack"
 
 private val CI_LOADERS = listOf(
     CiLoader("fabric", "Fabric", Icons.Outlined.Layers),
-    CiLoader("forge", "Forge", Icons.Outlined.Extension),
-    CiLoader("neoforge", "NeoForge", Icons.Outlined.Memory),
-    CiLoader(StarlingEngine.LOADER_ID, StarlingEngine.DISPLAY_NAME, Icons.Outlined.ViewInAr),
     CiLoader("vanilla", "Vanilla", Icons.Outlined.Public),
     CiLoader(CI_MODPACK, "Modpack", Icons.Outlined.Folder)
 )
