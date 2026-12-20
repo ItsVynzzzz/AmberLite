@@ -66,7 +66,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.itsvynzzzz.amberlauncher"
+        applicationId = "com.itsvynzzzz.amberlite"
         minSdk = 26
         targetSdk = 34
         // versionCode (dipakai Android untuk menentukan pembaruan) naik sendiri di setiap build GitHub
@@ -293,25 +293,7 @@ tasks.configureEach {
     }
 }
 
-// ---- Mesin Rust: dipasang otomatis sebelum build ----
-// scripts/fetch-horizon-engine.sh mengambil mesin yang sudah dikompilasi dari Release repo ini dan menaruhnya di
-// jniLibs dan src/starling (cara kerjanya ada di docs/rust-engine.md). Tanpa konfigurasi, tanpa Release-nya, atau tanpa
-// jaringan, skrip itu hanya memberi tahu alasannya, dan build berjalan seperti biasa tanpa mesin Rust. Dilewati di
-// build 32-bit (scripts/build-arm32.sh memasang mesin 32-bit sendiri), di Windows (butuh bash), dan bila
-// HORIZON_ENGINE=off.
-val fetchHorizonEngine by tasks.registering(Exec::class) {
-    group = "amber"
-    description = "Memasang mesin Rust dari Release repo ini bila tersedia"
-    workingDir = rootDir
-    commandLine("bash", "scripts/fetch-horizon-engine.sh")
-    isIgnoreExitValue = true
-    outputs.upToDateWhen { false }
-    enabled = !buildArm32 &&
-        !System.getProperty("os.name").lowercase().contains("win") &&
-        File(rootDir, "scripts/fetch-horizon-engine.sh").isFile
-}
-
-tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(fetchHorizonEngine) }
+// Amber Lite: mesin Rust dihapus dari build (tidak ada lagi langkah unduh mesin sebelum build).
 
 dependencies {
     implementation(libs.androidx.core.ktx)
