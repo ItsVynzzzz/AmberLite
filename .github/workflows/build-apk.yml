@@ -553,8 +553,8 @@ jobs:
             grep -E "SHA256:" "$RUNNER_TEMP/keytool.txt" || true
             rm -f "$RUNNER_TEMP/keytool.txt"
             echo "AMBER_KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
-          elif [ "$IS_FORK" = "true" ]; then
-            echo "Kunci rilis tidak ada (wajar untuk fork). APK ditandatangani kunci debug."
+          elif [ "$IS_FORK" = "true" ] || [ "$RILIS" != "true" ]; then
+            echo "Kunci rilis tidak ada. Ini fork atau build uji (bukan rilis), jadi APK ditandatangani kunci debug. Jangan dibagikan sebagai rilis."
           else
             echo "::error::Kunci tanda tangan rilis belum dipasang. Isi Secrets AMBER_KEYSTORE_BASE64 dan AMBER_KEYSTORE_PASSWORD di Settings > Secrets and variables > Actions."
             exit 1
