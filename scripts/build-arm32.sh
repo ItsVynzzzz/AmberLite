@@ -42,7 +42,7 @@ TMP="${RUNNER_TEMP:-/tmp}"
 WORK="$TMP/amber-arm32"
 UP="$TMP/zalith-upstream"
 OUT="$ROOT/dist"
-APK_NAME="AmberLauncher-${VERSION_NAME}-32bit.apk"
+APK_NAME="AmberLite-${VERSION_NAME}-32bit.apk"
 
 STAGE="1/6 pasang NDK"
 echo "== 1/6 Pasang NDK $NDK_VERSION =="

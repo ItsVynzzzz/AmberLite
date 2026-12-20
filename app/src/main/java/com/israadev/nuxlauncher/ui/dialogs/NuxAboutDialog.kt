@@ -85,10 +85,17 @@ private data class OpenSourceLibrary(
 
 private val PROJECTS = listOf(
     AboutProject(
-        title = "AmberLauncher",
+        title = "Amber Lite",
         copyright = "$COPY 2026 ItsVynzzzz",
         license = "GNU General Public License v3.0 (GPL-3.0)",
-        description = "Peluncur ini. Kode sumbernya terbuka dan boleh dipelajari, diubah, dan dibagikan lagi dengan syarat GPL-3.0 yang sama.",
+        description = "Peluncur ini: versi AmberLauncher yang dipangkas untuk HP low end. Kode sumbernya terbuka dan boleh dipelajari, diubah, dan dibagikan lagi dengan syarat GPL-3.0 yang sama.",
+        url = "https://github.com/ItsVynzzzz/AmberLite"
+    ),
+    AboutProject(
+        title = "AmberLauncher (sumber asal Amber Lite)",
+        copyright = "$COPY 2026 ItsVynzzzz",
+        license = "GNU General Public License v3.0 (GPL-3.0)",
+        description = "Proyek asal yang di-fork oleh Amber Lite. Kode sumber terbuka di bawah GNU GPL-3.0.",
         url = "https://github.com/ItsVynzzzz/AmberLauncher"
     ),
     AboutProject(
@@ -109,7 +116,7 @@ private val PROJECTS = listOf(
         title = "NUX Launcher (sumber asal fork)",
         copyright = "$COPY 2026 IsraaDeveloper & Contributors",
         license = "GNU General Public License v3.0 (GPL-3.0)",
-        description = "Proyek asal yang di-fork oleh AmberLauncher. Kode sumber terbuka di bawah GNU GPL-3.0.",
+        description = "Proyek asal yang di-fork oleh AmberLauncher, sumber dari Amber Lite. Kode sumber terbuka di bawah GNU GPL-3.0.",
         url = "https://github.com/IsraaDeveloper/nuxlabs"
     )
 )
@@ -378,13 +385,13 @@ private fun AboutContent(
 @Composable
 private fun OverviewTab(onOpen: (String) -> Unit, columns: Int) {
     AboutTitle(
-        title = "Tentang AmberLauncher",
+        title = "Tentang Amber Lite",
         subtitle = "Peluncur Minecraft Java untuk Android, ringan dan sederhana.",
         trailing = { SocialLinks(onOpen) }
     )
     AboutNotice(
         title = "Unofficial Modified Version",
-        body = "AmberLauncher adalah peluncur independen hasil modifikasi dari NUX Launcher, yang sendirinya berasal dari Zalith Launcher 2 dan PojavLauncher. Aplikasi ini bukan aplikasi resmi Zalith Launcher Team, NUX Launcher, maupun Mojang Studios.",
+        body = "Amber Lite adalah peluncur independen hasil modifikasi dari AmberLauncher, yang berasal dari NUX Launcher, Zalith Launcher 2, dan PojavLauncher. Aplikasi ini bukan aplikasi resmi Zalith Launcher Team, NUX Launcher, AmberLauncher, maupun Mojang Studios.",
         highlight = true
     )
     Column {
@@ -438,7 +445,7 @@ private fun LibrariesTab(onOpen: (String) -> Unit, columns: Int) {
 private fun LicenseTab(onOpen: (String) -> Unit) {
     AboutTitle(
         title = "GNU GPL-3.0",
-        subtitle = "Lisensi yang menaungi AmberLauncher."
+        subtitle = "Lisensi yang menaungi Amber Lite."
     )
     AmberPanel {
         Text(
@@ -538,7 +545,7 @@ private fun BrandCard(version: String) {
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AmberLauncher",
+                    text = "Amber Lite",
                     color = AmberUi.Text,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Black,
