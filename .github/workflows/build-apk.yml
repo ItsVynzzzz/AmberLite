@@ -778,7 +778,7 @@ jobs:
       # Build uji: satu Release "uji" yang dihapus dan dibuat ulang tiap build, tidak pernah ditawarkan.
       - name: Buat Release dengan catatan perubahan
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
         run: |
           NOTES="$RUNNER_TEMP/release-notes.md"
           if [ -n "$PREV_TAG" ]; then
