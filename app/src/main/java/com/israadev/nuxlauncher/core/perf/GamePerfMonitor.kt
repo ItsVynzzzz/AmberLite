@@ -7,11 +7,21 @@ import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
 import com.movtery.zalithlauncher.bridge.LoggerBridge
+import org.lwjgl.glfw.CallbackBridge
 import java.io.File
 import java.io.RandomAccessFile
 
 /** Selang antar laporan kinerja di log (milidetik). */
 private const val REPORT_INTERVAL_MS = 30_000L
+
+/** Selang bangun pemantau (milidetik). FPS hanya dicatat sekali per detik; selang pendek menjaga catatannya tepat per detik. */
+private const val FPS_SAMPLE_INTERVAL_MS = 250L
+
+/** Detik dengan FPS di bawah angka ini dihitung "patah-patah" di laporan. */
+private const val LOW_FPS = 30
+
+/** Detik dengan FPS segini atau kurang dihitung "beku" (biasanya jeda GC atau thread yang macet). */
+private const val FREEZE_FPS = 5
 
 /** Selang mencari thread render saat game masih memuat (milidetik). */
 private const val FIND_INTERVAL_MS = 1_000L
@@ -30,8 +40,9 @@ private const val LOG_PREFIX = "\u25B7 [Kinerja] "
  * atau apa pun pada game, jadi tidak bisa menurunkan FPS selain beberapa pembacaan berkas kecil
  * di /proc tiap 30 detik, dari thread sendiri yang berprioritas rendah.
  *
- * Satu baris laporan berisi: pemakaian CPU thread render, berapa lama thread itu menunggu giliran
- * CPU (tanda CPU berebut dengan thread lain), pemakaian CPU seluruh proses, ringkasan jeda GC dari
+ * Satu baris laporan berisi: FPS per detik (rata-rata, terendah, tertinggi, dan berapa detik di bawah
+ * 30 FPS) dari penghitung asli yang sama dengan tampilan FPS di game, pemakaian CPU thread render,
+ * berapa lama thread itu menunggu giliran CPU (tanda CPU berebut dengan thread lain), pemakaian CPU seluruh proses, ringkasan jeda GC dari
  * log GC JVM, RAM proses, dan suhu HP (Android 10 ke atas; HP yang terlalu panas menurunkan
  * kecepatan prosesornya sendiri). Dengan angka ini penyebab FPS tidak stabil bisa dibaca dari log
  * hasil uji di HP, bukan ditebak.
@@ -49,6 +60,16 @@ class GamePerfMonitor(context: Context, private val gcLogFile: File?) {
     private var worker: Thread? = null
     private var gcOffset = 0L
     private val ticksPerSecond: Long = readTicksPerSecond()
+    private val fpsWindow = FpsWindow()
+
+    /** False bila penghitung FPS asli tidak bisa dipanggil; pembacaan dihentikan dan laporan memberi tahu. */
+    private var fpsAvailable = true
+
+    /** Angka 0 sebelum frame pertama (game masih memuat) bukan tanda beku, jadi baru dicatat setelah ada frame. */
+    private var fpsSeenFrames = false
+
+    /** Detik jam dinding (epoch) yang terakhir dicatat, supaya tiap detik hanya tercatat sekali. */
+    private var lastFpsSecond = -1L
 
     /** Mulai memantau di thread latar. Aman dipanggil berulang. */
     fun start() {
@@ -77,6 +98,34 @@ class GamePerfMonitor(context: Context, private val gcLogFile: File?) {
         val processTicks: Long
     )
 
+    /** FPS per detik yang terkumpul sejak laporan terakhir. */
+    private class FpsWindow {
+        var count = 0
+        var sum = 0L
+        var min = Int.MAX_VALUE
+        var max = 0
+        var low = 0
+        var frozen = 0
+
+        fun add(fps: Int) {
+            count++
+            sum += fps.toLong()
+            if (fps < min) min = fps
+            if (fps > max) max = fps
+            if (fps < LOW_FPS) low++
+            if (fps <= FREEZE_FPS) frozen++
+        }
+
+        fun reset() {
+            count = 0
+            sum = 0L
+            min = Int.MAX_VALUE
+            max = 0
+            low = 0
+            frozen = 0
+        }
+    }
+
     private class GcSummary {
         var count = 0
         var full = 0
@@ -97,16 +146,43 @@ class GamePerfMonitor(context: Context, private val gcLogFile: File?) {
                     "mode kinerja stabil Android: ${sustainedSupportLabel()}"
             )
             var prev = takeSample(tid)
+            var nextReportMs = prev.timeMs + REPORT_INTERVAL_MS
             while (running) {
-                Thread.sleep(REPORT_INTERVAL_MS)
+                Thread.sleep(FPS_SAMPLE_INTERVAL_MS)
                 if (!running) break
+                sampleFps()
+                if (SystemClock.elapsedRealtime() < nextReportMs) continue
                 val now = takeSample(tid)
                 if (now.renderTicks < 0L) break
                 report(prev, now)
                 prev = now
+                nextReportMs = now.timeMs + REPORT_INTERVAL_MS
             }
         } catch (_: InterruptedException) {
         } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * Catat FPS dari penghitung asli game (yang sama dengan angka FPS di layar), sekali per detik jam dinding.
+     * Penghitung itu menyimpan jumlah frame di satu detik penuh dan baru diperbarui saat frame pertama detik
+     * berikutnya digambar, jadi dibaca setelah paruh pertama detik. Angkanya rata-rata per detik, bukan waktu tiap
+     * frame: detik yang beku (jeda GC, thread macet) tampak sebagai FPS sangat rendah, sedangkan tersendat singkat
+     * di bawah sekitar 100 ms tidak terlihat. Selama beku total, angka lama bertahan dan angka rendahnya baru
+     * muncul begitu frame berikutnya digambar.
+     */
+    private fun sampleFps() {
+        if (!fpsAvailable) return
+        val nowMs = System.currentTimeMillis()
+        val second = nowMs / 1000L
+        if (second == lastFpsSecond || nowMs % 1000L < 500L) return
+        lastFpsSecond = second
+        try {
+            val fps = CallbackBridge.getCurrentFps()
+            if (fps > 0) fpsSeenFrames = true
+            if (fpsSeenFrames) fpsWindow.add(if (fps < 0) 0 else fps)
+        } catch (_: Throwable) {
+            fpsAvailable = false
         }
     }
 
@@ -160,6 +236,21 @@ class GamePerfMonitor(context: Context, private val gcLogFile: File?) {
                 sb.append(", menunggu giliran CPU ").append(waitPct).append('%')
             }
             sb.append(" | proses: ").append(tenths(coresTenths)).append(" inti")
+
+            val fps = fpsWindow
+            if (fps.count > 0) {
+                sb.append(" | FPS: rata2 ").append(fps.sum / fps.count)
+                    .append(", terendah ").append(fps.min)
+                    .append(", tertinggi ").append(fps.max)
+                    .append(" | detik di bawah ").append(LOW_FPS).append(" FPS: ")
+                    .append(fps.low).append('/').append(fps.count)
+                    .append(", beku (<=").append(FREEZE_FPS).append("): ").append(fps.frozen)
+                fps.reset()
+            } else if (fpsAvailable) {
+                sb.append(" | FPS: belum ada data")
+            } else {
+                sb.append(" | FPS: penghitung tidak tersedia")
+            }
 
             val gc = drainGcLog()
             if (gc != null) {
