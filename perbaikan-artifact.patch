@@ -1,0 +1,30 @@
+From 626d7c205733177e72296d6329a18ddfc7b9e727 Mon Sep 17 00:00:00 2001
+From: ItsVynzzzz <333234362+ItsVynzzzz@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 13:59:54 +0800
+Subject: [PATCH] Workflow: artifact opsional agar kuota penyimpanan Actions
+ penuh tidak menggagalkan pembuatan Release
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_019qeoBKsfHurEeDjBPbaNMU
+---
+ .github/workflows/build-apk.yml | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/.github/workflows/build-apk.yml b/.github/workflows/build-apk.yml
+index 9eaa24a..4a5cced 100644
+--- a/.github/workflows/build-apk.yml
++++ b/.github/workflows/build-apk.yml
+@@ -728,7 +728,10 @@ jobs:
+           fi
+           ls -lh dist
+ 
++      # Artifact hanya salinan cadangan (APK 150 MB+ cepat menghabiskan kuota penyimpanan Actions akun gratis).
++      # Gagal di sini tidak boleh menghentikan pembuatan Release, karena Release memakai penyimpanan lain.
+       - name: Simpan sebagai artifact
++        continue-on-error: true
+         uses: actions/upload-artifact@v4
+         with:
+           name: AmberLite-${{ env.VERSION_NAME }}
+-- 
+2.43.0
+
