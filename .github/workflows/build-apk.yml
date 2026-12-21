@@ -729,6 +729,7 @@ jobs:
           ls -lh dist
 
       - name: Simpan sebagai artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: AmberLite-${{ env.VERSION_NAME }}
